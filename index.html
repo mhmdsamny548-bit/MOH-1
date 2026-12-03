@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayLand | بازی آنلاین</title>
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, sans-serif;
+  background: #15132f;
+  color: white;
+  text-align: center;
+}
+header {
+  padding: 25px;
+  background: #25204d;
+  font-size: 28px;
+  font-weight: bold;
+}
+h1 { color: #ff65ae; margin-top: 45px; }
+p { color: #ccc; }
+.games {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  padding: 20px;
+  max-width: 600px;
+  margin: auto;
+}
+.game {
+  background: #292650;
+  padding: 25px 10px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.game:hover { background: #443b80; }
+button {
+  background: #ff65ae;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-size: 17px;
+  cursor: pointer;
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 75px);
+  gap: 7px;
+  justify-content: center;
+  margin: 20px;
+}
+.cell {
+  width: 75px;
+  height: 75px;
+  background: #393366;
+  font-size: 30px;
+}
+input {
+  padding: 12px;
+  border-radius: 10px;
+  width: 180px;
+}
+</style>
+</head>
+<body>
+
+<header>🎮 PlayLand</header>
+
+<h1>به دنیای بازی خوش آمدی!</h1>
+<p>با دوستانت بازی کن و قهرمان شو 🏆</p>
+
+<h2>🎯 انتخاب بازی</h2>
+
+<div class="games">
+  <div class="game" onclick="startGame()">
+    <h2>⭕ دوز</h2>
+    <p>بازی دونفره</p>
+  </div>
+  <div class="game">
+    <h2>🃏 کارت‌بازی</h2>
+    <p>به‌زودی</p>
+  </div>
+  <div class="game">
+    <h2>⚽ فوتبال</h2>
+    <p>به‌زودی</p>
+  </div>
+  <div class="game">
+    <h2>🏎️ ماشین‌بازی</h2>
+    <p>به‌زودی</p>
+  </div>
+</div>
+
+<div id="play" style="display:none">
+  <h2>⭕ بازی دوز</h2>
+  <p id="status">نوبت X</p>
+  <div id="board"></div>
+  <button onclick="reset()">شروع دوباره</button>
+</div>
+
+<h2>🔑 اتاق بازی</h2>
+<input id="room" placeholder="کد اتاق">
+<button onclick="join()">ورود</button>
+
+<script>
+let turn = "X";
+let cells = Array(9).fill("");
+let over = false;
+
+const wins = [
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+
+function startGame() {
+  document.getElementById("play").style.display = "block";
+  reset();
+}
+
+function draw() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  cells.forEach((v,i) => {
+    const b = document.createElement("button");
+    b.className = "cell";
+    b.textContent = v;
+    b.onclick = () => move(i);
+    board.appendChild(b);
+  });
+}
+
+function move(i) {
+  if (cells[i] || over) return;
+
+  cells[i] = turn;
+  const won = wins.some(w =>
+    w.every(n => cells[n] === turn)
+  );
+
+  if (won) {
+    document.getElementById("status").textContent =
+      "🏆 برنده: " + turn;
+    over = true;
+  } else if (cells.every(Boolean)) {
+    document.getElementById("status").textContent =
+      "مساوی شدید!";
+    over = true;
+  } else {
+    turn = turn === "X" ? "O" : "X";
+    document.getElementById("status").textContent =
+      "نوبت " + turn;
+  }
+  draw();
+}
+
+function reset() {
+  turn = "X";
+  cells = Array(9).fill("");
+  over = false;
+  document.getElementById("status").textContent = "نوبت X";
+  draw();
+}
+
+function join() {
+  const code = document.getElementById("room").value.trim();
+  if (!code) {
+    alert("کد اتاق را وارد کن");
+  } else {
+    alert("کد ثبت شد: " + code +
+      "\nاتصال چندنفره هنوز فعال نشده است.");
+  }
+}
+</script>
+
+</body>
+</html>
